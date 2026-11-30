@@ -1,0 +1,608 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZENVY — Premium Discovery</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
+
+:root {
+  --gold:#d6b46a;
+  --gold-light:#f5dfa9;
+  --bg:#090909;
+  --panel:#151515;
+  --muted:#999;
+  --line:rgba(214,180,106,.22);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:#f7f3e9;
+  font-family:'DM Sans',sans-serif;min-height:100vh;
+  transition:background .4s;
+}
+body.apps-page{
+  background:radial-gradient(ellipse at 85% 10%,#302515 0%,#11100e 35%,#080808 75%);
+}
+body.games-page{
+  background:radial-gradient(ellipse at 85% 10%,#17232a 0%,#111111 38%,#080808 75%);
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:18px;padding:16px 5%;
+  background:rgba(8,8,8,.93);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:42px;height:42px}
+.logo{
+  font-family:'Playfair Display',serif;font-size:29px;
+  letter-spacing:4px;color:var(--gold-light);font-weight:bold;
+}
+.logo small{
+  display:block;font:9px 'DM Sans',sans-serif;
+  letter-spacing:3px;color:#999;margin-top:2px;
+}
+nav{display:flex;gap:9px;flex-wrap:wrap}
+.navbtn,.filterbtn{
+  border:1px solid var(--line);background:transparent;
+  color:#ddd;padding:10px 17px;border-radius:30px;
+}
+.navbtn.active,.filterbtn.active{
+  background:var(--gold);color:#111;border-color:var(--gold);
+}
+.navbtn:hover,.filterbtn:hover{border-color:var(--gold)}
+.hero{padding:68px 7% 48px;min-height:310px}
+.eyebrow{color:var(--gold);letter-spacing:4px;font-size:10px;font-weight:700}
+.hero h1{
+  font:clamp(42px,7vw,76px) 'Playfair Display',serif;
+  margin:15px 0;line-height:1.08;
+}
+.hero h1 span{color:var(--gold-light)}
+.hero p{color:#aaa;max-width:600px;line-height:1.8}
+.stats{display:flex;gap:35px;flex-wrap:wrap;margin-top:30px}
+.stat strong{display:block;font-size:25px;color:var(--gold-light)}
+.stat small{color:#888}
+main{padding:35px 6% 75px;min-height:500px}
+.sectiontop{
+  display:flex;justify-content:space-between;align-items:end;
+  gap:20px;flex-wrap:wrap;margin-bottom:20px;
+}
+.sectiontop h2,.launcher-section h2{
+  font:34px 'Playfair Display',serif;margin:9px 0;
+}
+.sectiontop p,.launcher-section>p{color:#999;margin:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 14px}
+input,select{
+  background:#171717;color:#eee;border:1px solid #39332a;
+  padding:12px 15px;border-radius:10px;outline:none;
+}
+input{min-width:220px;flex:1}
+select{cursor:pointer}
+input:focus,select:focus{border-color:var(--gold)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 25px}
+.filterbtn{padding:8px 15px;font-size:12px}
+.grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));
+  gap:17px;
+}
+.item{
+  background:linear-gradient(145deg,#1b1b1b,#101010);
+  border:1px solid #302a20;border-radius:14px;overflow:hidden;
+  transition:.25s;display:flex;flex-direction:column;min-width:0;
+}
+.item:hover{transform:translateY(-5px);border-color:var(--gold)}
+.art{
+  width:100%;height:125px;object-fit:cover;
+  background:linear-gradient(135deg,#242424,#111);
+}
+.itembody{padding:14px;display:flex;flex-direction:column;flex:1}
+.item h3{font-size:14px;margin:0 0 8px;line-height:1.45}
+.meta{font-size:11px;color:#999;margin-bottom:12px}
+.price{color:var(--gold-light);font-size:12px;margin-bottom:13px}
+.explore{
+  margin-top:auto;width:100%;padding:10px;border:0;border-radius:8px;
+  background:var(--gold);color:#111;font-weight:700;font-size:11px;
+}
+.explore:hover{background:var(--gold-light)}
+.status{color:#999;padding:30px;text-align:center;line-height:1.8}
+.hidden{display:none!important}
+.pagination{
+  display:flex;justify-content:center;align-items:center;
+  gap:15px;margin:30px 0;
+}
+.pagination button{
+  padding:10px 18px;border-radius:8px;border:1px solid var(--line);
+  background:#171717;color:#eee;
+}
+.pagination button:disabled{opacity:.3;cursor:not-allowed}
+.featured{margin:0 0 35px}
+.featured h3{font:24px 'Playfair Display',serif;color:var(--gold-light)}
+.featured .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.launcher-section{
+  padding:55px 6%;background:linear-gradient(135deg,#19150e,#090909);
+  border-top:1px solid var(--line);
+}
+.launcher-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:20px;margin-top:25px;
+}
+.launcher-card{
+  background:#151515;border:1px solid var(--line);
+  padding:24px;border-radius:16px;transition:.25s;
+}
+.launcher-card:hover{transform:translateY(-5px);border-color:var(--gold)}
+.launcher-icon{font-size:38px}
+.launcher-card h3{color:var(--gold-light);font-size:20px}
+.launcher-card p{color:#aaa;line-height:1.7;min-height:65px;font-size:13px}
+.launcher-tag{
+  display:block;color:var(--gold);font-size:10px;
+  letter-spacing:2px;margin:17px 0;
+}
+.launcher-card a{
+  display:block;text-align:center;padding:12px;
+  background:var(--gold);color:#111;text-decoration:none;
+  border-radius:8px;font-weight:bold;font-size:11px;
+}
+.launcher-card a:hover{background:var(--gold-light)}
+.launcher-note{color:#888;font-size:11px;line-height:1.7;margin-top:25px}
+.help-tab{
+  position:fixed;right:0;top:45%;z-index:25;
+  writing-mode:vertical-rl;transform:rotate(180deg);
+  padding:16px 11px;border:1px solid var(--gold);
+  border-right:0;border-radius:0 9px 9px 0;
+  background:var(--gold);color:#111;font-weight:bold;
+}
+.help-panel{
+  position:fixed;right:18px;bottom:18px;width:min(340px,calc(100vw - 36px));
+  z-index:30;background:#171717;border:1px solid var(--gold);
+  border-radius:15px;padding:22px;box-shadow:0 15px 55px #000;
+}
+.help-panel h3{font:23px 'Playfair Display',serif;color:var(--gold-light)}
+.help-panel p{font-size:13px;color:#aaa;line-height:1.7}
+.close-help{
+  float:right;border:0;background:transparent;color:#ddd;font-size:20px;
+}
+.help-panel a{color:var(--gold-light)}
+footer{
+  border-top:1px solid var(--line);padding:35px 6%;
+  color:#777;text-align:center;font-size:12px;line-height:1.8;
+}
+footer strong{color:var(--gold)}
+@media(max-width:650px){
+ header{align-items:flex-start;flex-direction:column}
+ .hero{padding:45px 6%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .art{height:100px}
+ .itembody{padding:10px}
+ .item h3{font-size:12px}
+ .sectiontop h2,.launcher-section h2{font-size:28px}
+}
+</style>
+</head>
+<body class="apps-page">
+
+<header>
+  <div class="brand">
+    <svg class="brand-icon" viewBox="0 0 64 64" fill="none" aria-label="ZENVY squirrel logo">
+      <path d="M17 27C5 20 9 5 20 9C28 12 25 21 24 24" stroke="#d6b46a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M46 27C58 20 54 5 43 9C35 12 38 21 39 24" stroke="#d6b46a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M13 35C13 23 22 17 32 17C42 17 51 23 51 35C51 48 43 55 32 55C21 55 13 48 13 35Z" fill="#d6b46a"/>
+      <path d="M22 35C25 32 29 32 32 36C35 32 39 32 42 35C41 43 37 47 32 47C27 47 23 43 22 35Z" fill="#17130d"/>
+      <circle cx="25" cy="29" r="2" fill="#17130d"/>
+      <circle cx="39" cy="29" r="2" fill="#17130d"/>
+    </svg>
+    <div class="logo">ZENVY<small>THE ART OF DISCOVERY</small></div>
+  </div>
+  <nav>
+    <button class="navbtn active" id="appsTab" onclick="switchSection('apps')">Apps</button>
+    <button class="navbtn" id="gamesTab" onclick="switchSection('games')">Games</button>
+    <button class="navbtn" onclick="showLaunchers()">Minecraft Launchers</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">DISCOVER · EXPLORE · EXPERIENCE</div>
+  <h1>Find your next<br><span>favourite.</span></h1>
+  <p>A premium discovery space for apps, PC games and mobile games. Explore useful tools, iconic titles and new experiences — all in one place.</p>
+  <div class="stats">
+    <div class="stat"><strong id="appCount">0</strong><small>Apps loaded</small></div>
+    <div class="stat"><strong id="gameCount">0</strong><small>Games loaded</small></div>
+    <div class="stat"><strong>01</strong><small>Discovery destination</small></div>
+  </div>
+</section>
+
+<main id="catalogMain">
+  <div class="sectiontop">
+    <div>
+      <div class="eyebrow" id="sectionEyebrow">APPLICATION COLLECTION</div>
+      <h2 id="sectionTitle">Explore Apps</h2>
+      <p id="sectionDescription">Discover applications for everyday life.</p>
+    </div>
+    <div id="resultCount" style="color:#aaa;font-size:13px">Loading catalog...</div>
+  </div>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search apps..." oninput="page=1;render()">
+    <select id="category" onchange="page=1;render()">
+      <option value="all">All categories</option>
+    </select>
+    <select id="sort" onchange="page=1;render()">
+      <option value="default">Featured / Default</option>
+      <option value="az">Name: A to Z</option>
+      <option value="za">Name: Z to A</option>
+    </select>
+  </div>
+
+  <div class="filters">
+    <button class="filterbtn active" data-price="all" onclick="setPrice('all',this)">All</button>
+    <button class="filterbtn" data-price="free" onclick="setPrice('free',this)">Free</button>
+    <button class="filterbtn" data-price="paid" onclick="setPrice('paid',this)">Paid</button>
+    <button class="filterbtn" data-price="freemium" onclick="setPrice('freemium',this)">Freemium</button>
+  </div>
+
+  <div id="featuredArea" class="featured hidden">
+    <h3>Editor's Spotlight</h3>
+    <div id="featuredGrid" class="grid"></div>
+  </div>
+
+  <div id="catalog" class="grid"></div>
+  <div id="message" class="status">Loading catalog. Please wait...</div>
+
+  <div class="pagination">
+    <button id="prev" onclick="changePage(-1)" disabled>Previous</button>
+    <span id="pageLabel" style="padding:10px;color:#aaa">Page 1</span>
+    <button id="next" onclick="changePage(1)" disabled>Next</button>
+  </div>
+</main>
+
+<section id="launcherSection" class="launcher-section hidden">
+  <div class="eyebrow">MINECRAFT COLLECTION</div>
+  <h2>Minecraft Launchers</h2>
+  <p>Choose a launcher and visit its publisher's download page.</p>
+
+  <div class="launcher-grid">
+    <div class="launcher-card">
+      <div class="launcher-icon">⚡</div>
+      <h3>FastClient</h3>
+      <p>Minecraft client information and download page. Check compatibility before installing.</p>
+      <span class="launcher-tag">THIRD-PARTY CLIENT</span>
+      <a href="https://www.fastclient.net/" target="_blank" rel="noopener noreferrer">VISIT FASTCLIENT ↗</a>
+    </div>
+
+    <div class="launcher-card">
+      <div class="launcher-icon">⛏️</div>
+      <h3>TLauncher</h3>
+      <p>Third-party Minecraft launcher. Review the publisher and installer details before installing.</p>
+      <span class="launcher-tag">THIRD-PARTY LAUNCHER</span>
+      <a href="https://tlauncher.org/en/" target="_blank" rel="noopener noreferrer">VISIT TLAUNCHER ↗</a>
+    </div>
+
+    <div class="launcher-card">
+      <div class="launcher-icon">🟩</div>
+      <h3>Official Minecraft Launcher</h3>
+      <p>The official launcher from Minecraft and Microsoft.</p>
+      <span class="launcher-tag">OFFICIAL</span>
+      <a href="https://www.minecraft.net/download" target="_blank" rel="noopener noreferrer">OFFICIAL DOWNLOAD ↗</a>
+    </div>
+  </div>
+  <p class="launcher-note">Security reminder: use publisher websites, review installer permissions, and ask a trusted adult before installing third-party software.</p>
+</section>
+
+<button class="help-tab" onclick="toggleHelp()">CUSTOMER CARE</button>
+<div id="helpPanel" class="help-panel hidden">
+  <button class="close-help" onclick="toggleHelp()">×</button>
+  <div class="eyebrow">ZENVY SUPPORT</div>
+  <h3>How can we help?</h3>
+  <p><b>Explore button:</b> Opens the official website, store page, or a search page when a direct listing is unavailable.</p>
+  <p><b>Catalog not loading?</b> Check your internet connection and refresh the page. Some catalog providers may limit requests.</p>
+  <p><b>App login:</b> Supported apps open their official browser login page when one is listed.</p>
+  <p><b>Safety:</b> ZENVY is a discovery directory. Always check the publisher before downloading or signing in.</p>
+</div>
+
+<footer>
+  <strong>ZENVY</strong> — Discover beyond the ordinary.<br>
+  App and game listings are supplied by external catalog services.<br>
+  Prices, availability, regional access and platform support may change.
+</footer>
+
+<script>
+const PAGE_SIZE=60;
+const MAX_ITEMS=600;
+
+let section='apps';
+let priceFilter='all';
+let apps=[];
+let games=[];
+let page=1;
+let loading=true;
+let errors=[];
+
+/* Browser versions: Explore opens the official web login where available. */
+const browserLogins=[
+  {match:['canva'],url:'https://www.canva.com/login/'},
+  {match:['discord'],url:'https://discord.com/login'},
+  {match:['spotify'],url:'https://accounts.spotify.com/login'},
+  {match:['notion'],url:'https://www.notion.so/login'},
+  {match:['figma'],url:'https://www.figma.com/login'},
+  {match:['google drive'],url:'https://drive.google.com/'},
+  {match:['google docs'],url:'https://docs.google.com/'},
+  {match:['gmail'],url:'https://mail.google.com/'},
+  {match:['google sheets'],url:'https://sheets.google.com/'},
+  {match:['google slides'],url:'https://slides.google.com/'},
+  {match:['chatgpt','openai chatgpt'],url:'https://chatgpt.com/'},
+  {match:['youtube'],url:'https://www.youtube.com/'},
+  {match:['instagram'],url:'https://www.instagram.com/accounts/login/'},
+  {match:['facebook'],url:'https://www.facebook.com/login/'},
+  {match:['messenger'],url:'https://www.messenger.com/'},
+  {match:['pinterest'],url:'https://www.pinterest.com/login/'},
+  {match:['reddit'],url:'https://www.reddit.com/login/'},
+  {match:['x','twitter'],url:'https://x.com/i/flow/login'},
+  {match:['tiktok'],url:'https://www.tiktok.com/login'},
+  {match:['zoom'],url:'https://zoom.us/signin'},
+  {match:['slack'],url:'https://slack.com/signin'},
+  {match:['trello'],url:'https://trello.com/login'},
+  {match:['dropbox'],url:'https://www.dropbox.com/login'},
+  {match:['microsoft teams'],url:'https://teams.microsoft.com/'},
+  {match:['microsoft 365','office'],url:'https://www.office.com/'},
+  {match:['roblox'],url:'https://www.roblox.com/login'},
+  {match:['epic games'],url:'https://www.epicgames.com/id/login'}
+];
+
+const featuredGames=[
+  game('Grand Theft Auto V','Open World','paid','271590'),
+  game('Red Dead Redemption 2','Open World','paid','1174180'),
+  game('Forza Horizon 5','Racing','paid','1551360'),
+  game('Cyberpunk 2077','RPG','paid','1091500'),
+  game('Minecraft','Sandbox','paid',null,'https://www.minecraft.net/'),
+  game('Euro Truck Simulator 2','Simulation','paid','227300'),
+  game('The Witcher 3: Wild Hunt','RPG','paid','292030'),
+  game('Elden Ring','Action RPG','paid','1245620'),
+  game('God of War','Action','paid','1593500'),
+  game("Marvel's Spider-Man Remastered",'Action','paid','1817070'),
+  game('Hogwarts Legacy','Adventure','paid','990080'),
+  game('Forza Horizon 4','Racing','paid','1293830'),
+  game('BeamNG.drive','Simulation','paid','284160'),
+  game('Assetto Corsa','Racing','paid','244210'),
+  game('Euro Truck Simulator 2','Simulation','paid','227300'),
+  game('The Sims 4','Simulation','free',null,'https://www.ea.com/games/the-sims/the-sims-4'),
+  game('Counter-Strike 2','Shooter','free','730'),
+  game('PUBG: BATTLEGROUNDS','Battle Royale','free','578080'),
+  game('Dota 2','MOBA','free','570'),
+  game('Warframe','Action','free','230410'),
+  game('Apex Legends','Battle Royale','free','1172470'),
+  game('Team Fortress 2','Shooter','free','440'),
+  game('Rocket League','Sports','free',null,'https://www.rocketleague.com/'),
+  game('Valorant','Shooter','free',null,'https://playvalorant.com/'),
+  game('League of Legends','MOBA','free',null,'https://www.leagueoflegends.com/'),
+  game('Genshin Impact','RPG','free',null,'https://genshin.hoyoverse.com/'),
+  game('Honkai: Star Rail','RPG','free',null,'https://hsr.hoyoverse.com/'),
+  game('Fall Guys','Party','free',null,'https://www.fallguys.com/'),
+  game('Among Us','Party','paid','945360'),
+  game('Terraria','Sandbox','paid','105600'),
+  game('Stardew Valley','Simulation','paid','413150'),
+  game('Palworld','Survival','paid','1623730')
+];
+
+function game(name,category,price,id,customUrl){
+  return {
+    name,category,priceType:price,
+    priceLabel:price==='free'?'Free / Free to Play':'Paid • Price varies',
+    image:id?'https://cdn.akamai.steamstatic.com/steam/apps/'+id+'/header.jpg':'',
+    url:customUrl||(id?'https://store.steampowered.com/app/'+id+'/':
+      'https://www.google.com/search?q='+encodeURIComponent(name+' official game website'))
+  };
+}
+
+const catalog=document.getElementById('catalog');
+const message=document.getElementById('message');
+
+function browserUrl(name){
+  const n=name.toLowerCase();
+  for(const item of browserLogins){
+    if(item.match.some(m=>n===m||n.includes(m)))return item.url;
+  }
+  return null;
+}
+function currentData(){return section==='apps'?apps:games}
+
+function switchSection(type){
+  section=type;page=1;priceFilter='all';
+  document.body.className=type==='apps'?'apps-page':'games-page';
+  document.getElementById('appsTab').classList.toggle('active',type==='apps');
+  document.getElementById('gamesTab').classList.toggle('active',type==='games');
+  document.getElementById('sectionTitle').textContent=type==='apps'?'Explore Apps':'Explore Games';
+  document.getElementById('sectionEyebrow').textContent=type==='apps'?'APPLICATION COLLECTION':'GAMING COLLECTION';
+  document.getElementById('sectionDescription').textContent=type==='apps'?
+    'Discover applications for everyday life.':'Discover PC and mobile gaming experiences.';
+  document.getElementById('search').placeholder=type==='apps'?'Search apps...':'Search games...';
+  document.querySelectorAll('.filterbtn').forEach(b=>b.classList.toggle('active',b.dataset.price==='all'));
+  document.getElementById('featuredArea').classList.toggle('hidden',type!=='games');
+  updateCategories();render();
+}
+function setPrice(value,button){
+  priceFilter=value;
+  document.querySelectorAll('.filterbtn').forEach(b=>b.classList.remove('active'));
+  button.classList.add('active');page=1;render();
+}
+function updateCategories(){
+  const select=document.getElementById('category');
+  const old=select.value;
+  const cats=[...new Set(currentData().map(x=>x.category||'Other'))].sort();
+  select.innerHTML='<option value="all">All categories</option>';
+  cats.forEach(c=>{
+    const o=document.createElement('option');o.value=c;o.textContent=c;select.appendChild(o);
+  });
+  if(cats.includes(old))select.value=old;
+}
+function makeCard(item){
+  const card=document.createElement('article');card.className='item';
+  const img=document.createElement('img');img.className='art';
+  img.loading='lazy';img.src=item.image||'';
+  img.alt=item.name;
+  img.onerror=()=>{img.style.display='none'};
+  card.appendChild(img);
+  const body=document.createElement('div');body.className='itembody';
+  const title=document.createElement('h3');title.textContent=item.name;body.appendChild(title);
+  const meta=document.createElement('div');meta.className='meta';meta.textContent=item.category||'Other';body.appendChild(meta);
+  const price=document.createElement('div');price.className='price';price.textContent=item.priceLabel||'Price varies';body.appendChild(price);
+  const btn=document.createElement('button');btn.className='explore';btn.textContent='EXPLORE ↗';
+  btn.onclick=()=>window.open(item.url||'https://www.google.com/search?q='+encodeURIComponent(item.name+' official'),'_blank','noopener,noreferrer');
+  body.appendChild(btn);card.appendChild(body);return card;
+}
+function render(){
+  if(loading&&!currentData().length){message.classList.remove('hidden');message.textContent='Loading catalogs...';return}
+  const term=document.getElementById('search').value.toLowerCase().trim();
+  const cat=document.getElementById('category').value;
+  const sort=document.getElementById('sort').value;
+  let list=currentData().filter(x=>{
+    const nameMatch=x.name.toLowerCase().includes(term);
+    const catMatch=cat==='all'||x.category===cat;
+    const priceMatch=priceFilter==='all'||
+      (priceFilter==='free'&&x.priceType==='free')||
+      (priceFilter==='paid'&&x.priceType==='paid')||
+      (priceFilter==='freemium'&&x.priceType==='freemium');
+    return nameMatch&&catMatch&&priceMatch;
+  });
+  if(sort==='az')list.sort((a,b)=>a.name.localeCompare(b.name));
+  if(sort==='za')list.sort((a,b)=>b.name.localeCompare(a.name));
+  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));
+  page=Math.min(page,pages);
+  const shown=list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE);
+  catalog.innerHTML='';
+  document.getElementById('resultCount').textContent=list.length+' results';
+  document.getElementById('pageLabel').textContent='Page '+page+' of '+pages;
+  document.getElementById('prev').disabled=page<=1;
+  document.getElementById('next').disabled=page>=pages;
+
+  const featuredArea=document.getElementById('featuredArea');
+  featuredArea.classList.toggle('hidden',section!=='games'||!!term||priceFilter!=='all'||cat!=='all');
+  if(section==='games'&&!featuredArea.classList.contains('hidden')){
+    const fg=document.getElementById('featuredGrid');fg.innerHTML='';
+    featuredGames.slice(0,8).forEach(g=>fg.appendChild(makeCard(g)));
+  }
+
+  if(!shown.length){
+    message.classList.remove('hidden');
+    message.textContent=loading?'Loading catalog...':'No matching listings. Try another search or filter.';
+    return;
+  }
+  message.classList.add('hidden');
+  shown.forEach(item=>catalog.appendChild(makeCard(item)));
+}
+function changePage(delta){
+  page+=delta;render();
+  window.scrollTo({top:document.querySelector('main').offsetTop-70,behavior:'smooth'});
+}
+function showLaunchers(){
+  document.getElementById('launcherSection').classList.remove('hidden');
+  document.getElementById('launcherSection').scrollIntoView({behavior:'smooth'});
+}
+function toggleHelp(){
+  document.getElementById('helpPanel').classList.toggle('hidden');
+}
+
+/* Search App Store listings. Browser-login links take priority when available. */
+async function loadApps(){
+  const terms=[
+    'productivity','photo editor','video editor','music','education',
+    'finance','social networking','travel','health','weather',
+    'shopping','books','design','notes','fitness','games companion',
+    'cloud storage','communication','scanner','calendar'
+  ];
+  const found=new Map();
+  const requests=terms.map(async term=>{
+    const url='https://itunes.apple.com/search?term='+encodeURIComponent(term)+
+      '&entity=software&limit=200&country=us';
+    const response=await fetch(url);
+    if(!response.ok)throw new Error('App Store request failed');
+    const data=await response.json();
+    (data.results||[]).forEach(app=>{
+      if(!app.trackId||!app.trackName)return;
+      const id=String(app.trackId);
+      if(found.has(id))return;
+      const paid=Number(app.price||0)>0;
+      const web=browserUrl(app.trackName);
+      found.set(id,{
+        name:app.trackName,
+        category:app.primaryGenreName||'Other',
+        priceType:paid?'paid':'free',
+        priceLabel:paid?'Paid • '+(app.formattedPrice||'Price varies'):'Free',
+        image:app.artworkUrl512||app.artworkUrl100||'',
+        url:web||app.trackViewUrl||'https://www.google.com/search?q='+encodeURIComponent(app.trackName+' official website')
+      });
+    });
+  });
+  const results=await Promise.allSettled(requests);
+  if(results.some(r=>r.status==='rejected'))errors.push('Some App Store searches did not load.');
+  return [...found.values()].slice(0,MAX_ITEMS);
+}
+
+/* SteamSpy catalog plus major featured titles. */
+async function loadGames(){
+  const found=new Map();
+  const requests=[0,1,2].map(async p=>{
+    const url='https://steamspy.com/api.php?request=all&page='+p;
+    const response=await fetch(url);
+    if(!response.ok)throw new Error('Steam catalog request failed');
+    return response.json();
+  });
+  const results=await Promise.allSettled(requests);
+  results.forEach(result=>{
+    if(result.status!=='fulfilled'){errors.push('Some Steam game results did not load.');return}
+    Object.values(result.value).forEach(g=>{
+      if(!g.appid||!g.name)return;
+      const id=String(g.appid);
+      const cents=Number(g.price||0);
+      const isFree=cents===0;
+      if(!found.has(id)){
+        found.set(id,{
+          name:g.name,
+          category:'Steam game',
+          priceType:isFree?'free':'paid',
+          priceLabel:isFree?'Free / Free to Play':'Paid • Regional price varies',
+          image:'https://cdn.akamai.steamstatic.com/steam/apps/'+id+'/header.jpg',
+          url:'https://store.steampowered.com/app/'+id+'/'
+        });
+      }
+    });
+  });
+  return [...found.values()].slice(0,MAX_ITEMS);
+}
+
+async function loadCatalogs(){
+  loading=true;
+  message.classList.remove('hidden');
+  message.textContent='Loading app and game catalogs. Please wait...';
+  const results=await Promise.allSettled([loadApps(),loadGames()]);
+  apps=results[0].status==='fulfilled'?results[0].value:[];
+  games=results[1].status==='fulfilled'?results[1].value:[];
+  if(results[0].status==='rejected')errors.push('App catalog could not load. Check your internet connection.');
+  if(results[1].status==='rejected')errors.push('Game catalog could not load. Check your internet connection.');
+
+  /* Add spotlight games first, then remove duplicates by name. */
+  const merged=new Map();
+  [...featuredGames,...games].forEach(g=>{
+    const key=g.name.toLowerCase();
+    if(!merged.has(key))merged.set(key,g);
+  });
+  games=[...merged.values()];
+
+  document.getElementById('appCount').textContent=apps.length;
+  document.getElementById('gameCount').textContent=games.length;
+  loading=false;
+  updateCategories();render();
+
+  if(errors.length&&!currentData().length){
+    message.classList.remove('hidden');
+    message.textContent=errors.join(' ')+' You can still use the featured game collection and launcher links.';
+  }
+}
+loadCatalogs();
+</script>
+</body>
+</html>
